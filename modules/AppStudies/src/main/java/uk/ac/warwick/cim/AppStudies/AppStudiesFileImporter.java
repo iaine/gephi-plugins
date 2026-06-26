@@ -2,36 +2,28 @@ package uk.ac.warwick.cim.AppStudies;
 
 import java.io.BufferedReader;
 import java.io.Reader;
-import org.gephi.graph.api.TimeRepresentation;
+
 import org.gephi.io.importer.api.ContainerLoader;
 import org.gephi.io.importer.api.EdgeDirectionDefault;
 import org.gephi.io.importer.api.Report;
 import org.gephi.io.importer.spi.FileImporter;
-import org.gephi.utils.longtask.spi.LongTask;
-import org.gephi.utils.progress.ProgressTicket;
+
 import org.json.JSONObject;
 
 /**
- * Imports a single AppStudies .json or .jsonl file into a Gephi container.
+ * Single-file importer for AppStudies .json / .jsonl files (Gephi 0.11).
  *
- * Time handling (the bit that makes the Timeline work):
- *  - the container's TimeRepresentation is set to INTERVAL;
- *  - every node/edge is given an existence interval [version, +inf);
- *  - version is a double produced by {@link AppStudiesVersionMapper}.
- *
- * Because Gephi opens one Reader per file, this importer handles ONE file. To
- * load a whole directory across versions, see the directory importer (which
- * reuses {@link AppStudiesGraphBuilder}).
- *
- * @author iain
+ * This is a correct FileImporter: execute() ONLY fills the ContainerLoader it is
+ * handed. It does not touch the live GraphModel, create projects/workspaces, or
+ * take graph locks. Gephi's processor moves the container's drafts into the
+ * workspace afterwards, on the right thread. That avoids the deadlock/hang that
+ * direct graph writes cause, and getContainer() correctly returns the loader.
  */
-public class AppStudiesFileImporter implements FileImporter, LongTask {
+public class AppStudiesFileImporter implements FileImporter {
 
     private Reader reader;
     private ContainerLoader container;
-    private Report report;
-    private ProgressTicket progressTicket;
-    private boolean cancelled = false;
+    private final Report report = new Report();
 
     @Override
     public void setReader(Reader reader) {
@@ -41,74 +33,31 @@ public class AppStudiesFileImporter implements FileImporter, LongTask {
     @Override
     public boolean execute(ContainerLoader loader) {
         this.container = loader;
-        this.report = new Report();
+        try {
+            container.setEdgeDefault(EdgeDirectionDefault.DIRECTED);
+            // Default container time representation is TIMESTAMP, which matches
+            // the per-version addTimestamp() calls in the builder.
+            AppStudiesGraphBuilder.declareColumns(container);
 
-        // Configure the container for a DIRECTED, dynamic (interval) graph.
-        container.setEdgeDefault(EdgeDirectionDefault.DIRECTED);
-        container.setTimeRepresentation(TimeRepresentation.INTERVAL);
-
-        AppStudiesGraphBuilder.declareColumns(container);
-
-        try (BufferedReader br = new BufferedReader(reader)) {
-            // Read the whole stream so we can support BOTH:
-            //  - a single pretty-printed JSON object spanning many lines, and
-            //  - JSONL: one compact JSON object per line.
-            StringBuilder all = new StringBuilder();
-            String line;
-            while ((line = br.readLine()) != null) {
-                if (cancelled) {
-                    return false;
-                }
-                all.append(line).append('\n');
-            }
-
-            String content = all.toString().trim();
+            String content = readAll(reader).trim();
             if (content.isEmpty()) {
-                report.logIssue(new org.gephi.io.importer.api.Issue(
-                        "AppStudies: empty file",
-                        org.gephi.io.importer.api.Issue.Level.WARNING));
                 return true;
             }
 
-            if (looksLikeSingleObject(content)) {
+            if (isSingleObject(content)) {
                 AppStudiesGraphBuilder.addDocument(container, new JSONObject(content), report);
             } else {
-                // JSONL: parse line by line
                 for (String l : content.split("\\R")) {
-                    if (cancelled) {
-                        return false;
-                    }
-                    String trimmed = l.trim();
-                    if (!trimmed.isEmpty()) {
-                        AppStudiesGraphBuilder.addDocument(container, new JSONObject(trimmed), report);
+                    String t = l.trim();
+                    if (!t.isEmpty()) {
+                        AppStudiesGraphBuilder.addDocument(container, new JSONObject(t), report);
                     }
                 }
             }
-        } catch (Exception e) {
-            report.logIssue(new org.gephi.io.importer.api.Issue(
-                    "AppStudies import failed: " + e.getMessage(),
-                    org.gephi.io.importer.api.Issue.Level.SEVERE));
-            return false;
-        }
-
-        return !cancelled;
-    }
-
-    /**
-     * A single JSON object that happens to contain newlines (pretty-printed)
-     * versus genuine JSONL. Heuristic: if the trimmed content starts with '{' and
-     * ends with '}' it is one object; JSONL files have multiple top-level objects
-     * so the last char of the first line is typically '}' too, but the whole file
-     * does not parse as one object. We try single-object first and fall back.
-     */
-    private boolean looksLikeSingleObject(String content) {
-        if (!(content.startsWith("{") && content.endsWith("}"))) {
-            return false;
-        }
-        try {
-            new JSONObject(content);
             return true;
-        } catch (Exception ignore) {
+
+        } catch (Exception e) {
+            report.log("AppStudies import failed: " + e.getMessage());
             return false;
         }
     }
@@ -119,13 +68,27 @@ public class AppStudiesFileImporter implements FileImporter, LongTask {
     }
 
     @Override
-    public boolean cancel() {
-        cancelled = true;
-        return true;
+    public ContainerLoader getContainer() {
+        return container;
     }
 
-    @Override
-    public void setProgressTicket(ProgressTicket progressTicket) {
-        this.progressTicket = progressTicket;
+    private static String readAll(Reader reader) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        try (BufferedReader br = new BufferedReader(reader)) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                sb.append(line).append('\n');
+            }
+        }
+        return sb.toString();
+    }
+
+    private boolean isSingleObject(String content) {
+        try {
+            new JSONObject(content);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
