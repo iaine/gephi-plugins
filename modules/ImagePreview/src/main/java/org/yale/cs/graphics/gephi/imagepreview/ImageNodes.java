@@ -19,6 +19,7 @@ enclosed by brackets [] replaced by your own identifying information:
 "Portions Copyrighted [year] [name of copyright owner]"
 
 Contributor(s): Totetmatt (0.9.x transition), 0.11.x Java2D/PDFBox migration
+Contributor(s): iaine 0.11.x continuation
 
 This file is based on, and meant to be used with, Gephi. (http://gephi.org/)
 */
@@ -67,7 +68,7 @@ import org.w3c.dom.Element;
  *
  * @author Yitzchak Lockerman (Yale Computer Graphics Group)
  */
-@ServiceProvider(service = Renderer.class, position = 200)
+@ServiceProvider(service = Renderer.class, position = 350)
 public class ImageNodes implements Renderer {
 
     static final String IMAGE_DESCRIPTION = "ImageNodes.property.imageDescription";

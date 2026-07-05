@@ -19,6 +19,7 @@ enclosed by brackets [] replaced by your own identifying information:
 "Portions Copyrighted [year] [name of copyright owner]"
 
 Contributor(s): Totetmatt (0.9.X Transition)
+Contributor(s): iaine (0.11.x Transition)
 
 This file is based on, and meant to be used with, Gephi. (http://gephi.org/)
  */
@@ -55,13 +56,31 @@ public class NodeImageItemBuilder implements ItemBuilder {
         final Column imageColumn = graph.getModel().getNodeTable().getColumn("image");
 
         if (imageColumn == null) {
+            // Diagnostic: list the columns that DO exist so a naming mismatch
+            // (e.g. "Image" vs "image", or a different id) is obvious in the log.
+            final StringBuilder cols = new StringBuilder();
+            for (Column c : graph.getModel().getNodeTable().toArray()) {
+                cols.append('"').append(c.getId()).append("\" ");
+            }
+            LOG.log(Level.WARNING,
+                "No node column with id \"image\" found. Existing columns: {0}", cols.toString().trim());
             return new Item[0];
         }
 
+        LOG.log(Level.INFO,
+            "image column found: id=\"{0}\" title=\"{1}\" type={2}",
+            new Object[]{imageColumn.getId(), imageColumn.getTitle(),
+                imageColumn.getTypeClass().getName()});
+
         final NodeIterable nodesIterable = graph.getNodes();
+        int nodeCount = 0;
         try {
             for (Node node : nodesIterable) {
-                final String imageName = Objects.toString(node.getAttribute(imageColumn), null);
+                nodeCount++;
+                final Object raw = node.getAttribute(imageColumn);
+                LOG.log(Level.INFO, "  node {0}: image attribute = {1}",
+                    new Object[]{node.getId(), raw});
+                final String imageName = Objects.toString(raw, null);
 
                 if (imageName != null && !imageName.trim().isEmpty()) {
                     final ImageItem imageItem = new ImageItem(imageName);
@@ -82,6 +101,8 @@ public class NodeImageItemBuilder implements ItemBuilder {
             LOG.log(Level.SEVERE, null, e);
         }
 
+        LOG.log(Level.INFO, "NodeImageItemBuilder saw {0} node(s), built {1} image item(s)",
+            new Object[]{nodeCount, items.size()});
         return items.toArray(new Item[0]);
     }
 

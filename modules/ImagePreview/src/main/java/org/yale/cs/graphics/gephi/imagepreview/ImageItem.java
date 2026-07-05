@@ -25,6 +25,7 @@ This file is based on, and meant to be used with, Gephi. (http://gephi.org/)
 
 package org.yale.cs.graphics.gephi.imagepreview;
 
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -82,14 +83,33 @@ public class ImageItem extends AbstractItem {
             if (source instanceof String) {
                 File fullFile = new File(directory, (String) source);
                 try {
-                    image = ImageIO.read(fullFile);
+                    BufferedImage raw = ImageIO.read(fullFile);
+                    if (raw == null) {
+                        // ImageIO returns null (rather than throwing) when no
+                        // registered reader can decode the file, or when the
+                        // file does not exist. Distinguish the two so the log
+                        // is actually useful.
+                        if (!fullFile.exists()) {
+                            LOGGER.log(Level.WARNING,
+                                "Image file not found: {0}", fullFile.getAbsolutePath());
+                        } else {
+                            LOGGER.log(Level.WARNING,
+                                "No ImageIO reader could decode (unsupported/corrupt?): {0}",
+                                fullFile.getAbsolutePath());
+                        }
+                    } else {
+                        // Normalise to a standard ARGB image. JPEGs often decode
+                        // to TYPE_3BYTE_BGR or other colour models that PDFBox's
+                        // LosslessFactory (and some Java2D paths) handle poorly;
+                        // repainting into a known ARGB buffer avoids that.
+                        image = toArgb(raw);
+                    }
                 } catch (IOException e) {
-                    LOGGER.log(Level.SEVERE, "Unable to load image: " + fullFile, e);
+                    LOGGER.log(Level.SEVERE, "Error reading image: " + fullFile.getAbsolutePath(), e);
                 }
             }
 
             if (image == null) {
-                LOGGER.log(Level.WARNING, "Unable to load image: {0}", source);
                 return null;
             }
 
@@ -106,5 +126,25 @@ public class ImageItem extends AbstractItem {
      */
     public String renderSVG(File directory) {
         return "file://" + new File(directory, (String) this.getSource()).getAbsolutePath();
+    }
+
+    /**
+     * Repaints an arbitrary image into a standard {@code TYPE_INT_ARGB} buffer.
+     * This normalises colour models (e.g. JPEG's TYPE_3BYTE_BGR / YCbCr) that
+     * downstream consumers such as PDFBox's LosslessFactory handle unreliably.
+     */
+    private static BufferedImage toArgb(BufferedImage src) {
+        if (src.getType() == BufferedImage.TYPE_INT_ARGB) {
+            return src;
+        }
+        BufferedImage argb = new BufferedImage(
+            src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = argb.createGraphics();
+        try {
+            g.drawImage(src, 0, 0, null);
+        } finally {
+            g.dispose();
+        }
+        return argb;
     }
 }
