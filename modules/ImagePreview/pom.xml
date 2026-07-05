@@ -50,6 +50,7 @@
     -->
     <properties>
         <netbeans.version>RELEASE290</netbeans.version>
+        <maven.compiler.proc>full</maven.compiler.proc>
     </properties>
 
     <dependencies>
