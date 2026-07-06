@@ -17,6 +17,15 @@
     <packaging>nbm</packaging>
     <name>App Studies Gephi Toolkit</name>
 
+    <properties>
+        <!--
+            Must match the version your org-openide-* dependencies resolve to.
+            Check with: mvn -pl modules/AppStudies dependency:tree | grep openide-awt
+            Common values: RELEASE110 (Gephi 0.11.x). Change if yours differs.
+        -->
+        <netbeans.version>RELEASE110</netbeans.version>
+    </properties>
+
     <dependencies>
         <!-- Core Gephi APIs -->
         <dependency>
@@ -78,6 +87,48 @@
 
     <build>
         <plugins>
+<<<<<<< HEAD
+=======
+            <!--
+                Runs the NetBeans annotation processors so that:
+                  - @ServiceProvider generates META-INF/services/... (the importer)
+                  - @ActionID / @ActionRegistration generate the layer entries
+                    (the "Import AppStudies Directory..." File menu item, and the
+                    Version Timeline window action)
+                Without these paths the processors silently do not run, no
+                generated-layer.xml is produced, and the menu items never appear.
+
+                IMPORTANT: set ${netbeans.version} to the version your
+                org-openide-* dependencies actually resolve to. Find it with:
+                  mvn -pl modules/AppStudies dependency:tree | grep openide-awt
+                Then either define a <netbeans.version> property or paste the
+                literal version (e.g. RELEASE110) into the three <version> tags.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.netbeans.api</groupId>
+                            <artifactId>org-openide-util-lookup</artifactId>
+                            <version>${netbeans.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.netbeans.api</groupId>
+                            <artifactId>org-openide-awt</artifactId>
+                            <version>${netbeans.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.netbeans.api</groupId>
+                            <artifactId>org-openide-filesystems</artifactId>
+                            <version>${netbeans.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+>>>>>>> 356de5a306ad4230d12463b61efa999ca9b05379
             <plugin>
                 <groupId>org.apache.netbeans.utilities</groupId>
                 <artifactId>nbm-maven-plugin</artifactId>
