@@ -35,11 +35,6 @@ public final class AppStudiesTimelineActivator {
         TimelineController timeline = Lookup.getDefault().lookup(TimelineController.class);
         if (timeline != null) {
             timeline.setEnabled(true);
-            // Optionally pin the visible bounds to the data's min/max so the
-            // playhead starts framed on the version range:
-            // double min = model.getTimeBounds().getLow();
-            // double max = model.getTimeBounds().getHigh();
-            // timeline.setCustomBounds(min, max);
         }
     }
 }

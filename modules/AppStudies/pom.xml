@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.gephi</groupId>
+        <artifactId>gephi-plugin-parent</artifactId>
+        <version>0.11.1</version>
+    </parent>
+
+    <groupId>uk.ac.warwick.cim</groupId>
+    <artifactId>appstudies</artifactId>
+    <version>0.0.1</version>
+    <packaging>nbm</packaging>
+    <name>App Studies Gephi Toolkit</name>
+
+    <properties>
+        <!--
+            Must match the version your org-openide-* dependencies resolve to.
+            Check with: mvn -pl modules/AppStudies dependency:tree | grep openide-awt
+            Common values: RELEASE110 (Gephi 0.11.x). Change if yours differs.
+        -->
+        <netbeans.version>RELEASE110</netbeans.version>
+    </properties>
+
+    <dependencies>
+        <!-- Core Gephi APIs -->
+        <dependency>
+            <groupId>org.gephi</groupId>
+            <artifactId>graph-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.gephi</groupId>
+            <artifactId>project-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.gephi</groupId>
+            <artifactId>timeline-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.gephi</groupId>
+            <artifactId>io-importer-api</artifactId>
+        </dependency>
+        <!-- Provides DefaultProcessor / AppendProcessor (bundled in io-importer-plugin at 0.11.1) -->
+        <dependency>
+            <groupId>org.gephi</groupId>
+            <artifactId>io-importer-plugin</artifactId>
+        </dependency>
+
+        <!-- NetBeans platform (versions provided by parent) -->
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-openide-windows</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-openide-util</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-openide-util-lookup</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-openide-dialogs</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-openide-awt</artifactId>
+        </dependency>
+        <!-- Provides org.openide.filesystems.FileObject (used by isMatchingImporter) -->
+        <dependency>
+            <groupId>org.netbeans.api</groupId>
+            <artifactId>org-openide-filesystems</artifactId>
+        </dependency>
+
+        <!-- JSON -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20240303</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                Runs the NetBeans annotation processors so that:
+                  - @ServiceProvider generates META-INF/services/... (the importer)
+                  - @ActionID / @ActionRegistration generate the layer entries
+                    (the "Import AppStudies Directory..." File menu item, and the
+                    Version Timeline window action)
+                Without these paths the processors silently do not run, no
+                generated-layer.xml is produced, and the menu items never appear.
+
+                IMPORTANT: set ${netbeans.version} to the version your
+                org-openide-* dependencies actually resolve to. Find it with:
+                  mvn -pl modules/AppStudies dependency:tree | grep openide-awt
+                Then either define a <netbeans.version> property or paste the
+                literal version (e.g. RELEASE110) into the three <version> tags.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.netbeans.api</groupId>
+                            <artifactId>org-openide-util-lookup</artifactId>
+                            <version>${netbeans.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.netbeans.api</groupId>
+                            <artifactId>org-openide-awt</artifactId>
+                            <version>${netbeans.version}</version>
+                        </path>
+                        <path>
+                            <groupId>org.netbeans.api</groupId>
+                            <artifactId>org-openide-filesystems</artifactId>
+                            <version>${netbeans.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.netbeans.utilities</groupId>
+                <artifactId>nbm-maven-plugin</artifactId>
+                <configuration>
+                    <licenseName>Apache 2.0</licenseName>
+                    <author>Iain Emsley</author>
+                    <authorEmail>iain.emsley@warwick.ac.uk</authorEmail>
+                    <sourceCodeUrl>https://github.com/iaine/gephi-plugins</sourceCodeUrl>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
