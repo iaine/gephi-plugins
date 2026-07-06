@@ -87,8 +87,6 @@
 
     <build>
         <plugins>
-<<<<<<< HEAD
-=======
             <!--
                 Runs the NetBeans annotation processors so that:
                   - @ServiceProvider generates META-INF/services/... (the importer)
@@ -127,8 +125,6 @@
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
-
->>>>>>> 356de5a306ad4230d12463b61efa999ca9b05379
             <plugin>
                 <groupId>org.apache.netbeans.utilities</groupId>
                 <artifactId>nbm-maven-plugin</artifactId>

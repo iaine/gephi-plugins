@@ -36,15 +36,11 @@ public class AppStudiesFileImporter implements FileImporter {
         this.container = loader;
         try {
             container.setEdgeDefault(EdgeDirectionDefault.DIRECTED);
-<<<<<<< HEAD
-            // Default container time representation is TIMESTAMP, which matches
-            // the per-version addTimestamp() calls in the builder.
-=======
+
             // Timestamps (one per app version) require the TIMESTAMP representation.
             // Without this the container may default to INTERVAL and every
             // addTimestamp is rejected with a SEVERE "should be set to TIMESTAMP".
             container.setTimeRepresentation(TimeRepresentation.TIMESTAMP);
->>>>>>> 356de5a306ad4230d12463b61efa999ca9b05379
             AppStudiesGraphBuilder.declareColumns(container);
 
             String content = readAll(reader).trim();
