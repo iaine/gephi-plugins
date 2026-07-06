@@ -149,9 +149,10 @@ view, not in the static Preview image.
 1. In **Overview**, find the **Tools strip** on the left edge of the graph.
 2. Select the **Play Audio** tool (cassette icon).
 3. **Click a node** to play its linked audio. Clicking a node with no audio does
-   nothing; clicking **empty space stops** playback.
+   nothing.
 4. Clicking a different node stops the current clip and starts the new one — it
-   behaves like a media player, not a layered soundboard.
+   behaves like a media player, not a layered soundboard. **To stop entirely,
+   use the Stop button in the SonicBridge panel.**
 
 Playback runs on a background thread, so the graph stays responsive: you can
 pan, zoom, and keep clicking while audio plays.
@@ -264,7 +265,8 @@ still plays at full level.
 | Show cassette icons | Preview → Node Images → Show audio icons → Refresh |
 | Resize cassette icons | Preview → Node Images → Audio Icon Scale |
 | Play a node's audio | Overview → Play Audio tool → click node |
-| Stop by clicking | Overview → Play Audio tool → click empty space |
+| Stop playback | SonicBridge panel → Stop button |
+| Switch clips | Overview → Play Audio tool → click another node |
 
 ---
 
