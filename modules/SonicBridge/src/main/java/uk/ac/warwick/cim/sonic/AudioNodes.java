@@ -29,16 +29,16 @@ import processing.core.PImage;
 @ServiceProvider(service = Renderer.class, position = 350)
 public class AudioNodes implements Renderer {
 
-    final static String ENABLE = "ImageNodes.property.enable";
-    final static String IMAGE_OPACITY = "ImageNodes.property.opacity";
-    final static String IMAGE_SCALE = "ImageNodes.property.scale";
-    final static String CATEGORY_NODE_IMAGE = "Node Images";
+    final static String ENABLE = "AudioNodes.property.enable";
+    final static String IMAGE_OPACITY = "AudioNodes.property.opacity";
+    final static String IMAGE_SCALE = "AudioNodes.property.scale";
+    final static String CATEGORY_NODE_IMAGE = "Node Audio";
 
     private static final Logger logger = Logger.getLogger(AudioNodes.class.getName());
 
     @Override
     public String getDisplayName() {
-        return NbBundle.getMessage(AudioNodes.class, "ImageNodes.name");
+        return NbBundle.getMessage(AudioNodes.class, "AudioNodes.name");
     }
 
     @Override
@@ -127,8 +127,8 @@ public class AudioNodes implements Renderer {
     public PreviewProperty[] getProperties() {
         return new PreviewProperty[]{
             PreviewProperty.createProperty(this, ENABLE, Boolean.class,
-            NbBundle.getMessage(AudioNodes.class, "ImageNodes.property.enable.name"),
-            NbBundle.getMessage(AudioNodes.class, "ImageNodes.property.enable.description"),
+            NbBundle.getMessage(AudioNodes.class, "AudioNodes.property.enable.name"),
+            NbBundle.getMessage(AudioNodes.class, "AudioNodes.property.enable.description"),
             CATEGORY_NODE_IMAGE).setValue(false),
             PreviewProperty.createProperty(this, IMAGE_OPACITY, Float.class,
             NbBundle.getMessage(NodeRenderer.class, "NodeRenderer.property.opacity.displayName"),

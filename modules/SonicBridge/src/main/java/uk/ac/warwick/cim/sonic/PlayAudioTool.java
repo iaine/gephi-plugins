@@ -4,7 +4,8 @@
  * Adds a cassette button to the graph-window toolbar. While the tool is
  * selected, clicking a node resolves that node's "audio" attribute against the
  * configured audio directory and plays it on a background thread via
- * AudioPlayer. Clicking empty space stops playback.
+ * AudioPlayer. Playback stops via the Stop button in the SonicBridge panel, or
+ * is replaced when another node is clicked.
  *
  * The Preview API renders a static image and has no click model, so node-click
  * interaction lives here in the Tools SPI (the same mechanism Gephi's own
@@ -63,8 +64,12 @@ public class PlayAudioTool implements Tool {
             new NodeClickEventListener() {
                 @Override
                 public boolean clickNodes(Node[] nodes) {
+                    // Fires only when one or more nodes are actually clicked;
+                    // clicking empty canvas does not invoke this listener. To
+                    // stop playback, use the Stop button in the SonicBridge
+                    // panel, or click another node (play() stops the current
+                    // clip before starting the new one).
                     if (nodes == null || nodes.length == 0) {
-                        player.stop();
                         return false;
                     }
                     playNode(nodes[0]);
