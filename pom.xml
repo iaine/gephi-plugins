@@ -11,9 +11,8 @@
     
     <!-- List of modules -->
     <modules>
-    <module>modules/ImagePreview</module>
         <!-- Add here the paths of all modules (e.g. <module>modules/MyModule</module>) -->
-        <!--<module>SonicBridge</module>-->
+        <module>modules/SonicBridge</module>
         <module>modules/ImagePreview</module>
         <module>modules/AppStudies</module>
     </modules>
