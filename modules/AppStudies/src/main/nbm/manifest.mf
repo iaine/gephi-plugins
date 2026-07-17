@@ -1,3 +1,8 @@
+Manifest-Version: 1.0
+OpenIDE-Module-Name: App Studies Gephi Toolkit
+OpenIDE-Module-Short-Description: Gephi toolkit to visualise data
+OpenIDE-Module-Long-Description: Gephi toolkit to support data from the AppStudies DRI toolkit
+OpenIDE-Module-Display-Category: Layout
 Manifest-Version: null
 OpenIDE-Module-Specification-Version: 0.0.1
 OpenIDE-Module-Implementation-Version: 0.0.1
