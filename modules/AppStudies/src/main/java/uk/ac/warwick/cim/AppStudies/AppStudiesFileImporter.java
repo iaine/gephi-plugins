@@ -12,13 +12,11 @@ import org.gephi.io.importer.spi.FileImporter;
 import org.json.JSONObject;
 
 /**
- * Single-file importer for AppStudies .json / .jsonl files (Gephi 0.11).
+ * Single-file importer for AppStudies *.flows.jsonl files.
  *
- * This is a correct FileImporter: execute() ONLY fills the ContainerLoader it is
- * handed. It does not touch the live GraphModel, create projects/workspaces, or
- * take graph locks. Gephi's processor moves the container's drafts into the
- * workspace afterwards, on the right thread. That avoids the deadlock/hang that
- * direct graph writes cause, and getContainer() correctly returns the loader.
+ * execute() only fills the ContainerLoader it is handed - it does not touch the
+ * live GraphModel, create workspaces, or take graph locks. Gephi's processor
+ * moves the drafts into the workspace afterwards.
  */
 public class AppStudiesFileImporter implements FileImporter {
 
@@ -35,11 +33,11 @@ public class AppStudiesFileImporter implements FileImporter {
     public boolean execute(ContainerLoader loader) {
         this.container = loader;
         try {
+            // Directed graph: the flows links are source -> target.
             container.setEdgeDefault(EdgeDirectionDefault.DIRECTED);
-            // Timestamps (one per app version) require the TIMESTAMP representation.
-            // Without this the container may default to INTERVAL and every
-            // addTimestamp is rejected with a SEVERE "should be set to TIMESTAMP".
+            // Per-version timestamps require the TIMESTAMP representation.
             container.setTimeRepresentation(TimeRepresentation.TIMESTAMP);
+
             AppStudiesGraphBuilder.declareColumns(container);
 
             String content = readAll(reader).trim();
