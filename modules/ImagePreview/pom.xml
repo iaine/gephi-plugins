@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,7 +15,7 @@
     -->
     <parent>
         <groupId>org.gephi</groupId>
-        <artifactId>gephi-plugins</artifactId>
+        <artifactId>gephi-plugin-parent</artifactId>
         <version>0.11.1</version>
     </parent>
 
@@ -66,7 +66,7 @@
         <dependency>
             <groupId>org.gephi</groupId>
             <artifactId>preview-plugin</artifactId>
-            <version>${gephi.version}</version>
+            <!--<version>${gephi.version}</version>-->
         </dependency>
         <!-- Brings in Apache PDFBox (org.apache.pdfbox.*) used by the PDF
              preview target. PDFBox 3.x is bundled and re-exported here. -->
